@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+nohup.out
+/tmp/
+outputs/
+media/
+examples/
+.env
+*.log

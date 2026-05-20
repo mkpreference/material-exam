@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>题库浏览 — 材料科学基础考试题目转换系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5; color: #333; line-height: 1.6;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+        .nav { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 2px solid #e5e7eb; }
+        .nav a { padding: 8px 20px; text-decoration: none; color: #6b7280; font-weight: 500; font-size: 0.9rem; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+        .nav a.active { color: #2563eb; border-bottom-color: #2563eb; }
+        .nav a:hover { color: #1d4ed8; }
+
+        h1 { font-size: 1.4rem; margin-bottom: 20px; color: #1a1a1a; }
+        .subtitle { color: #888; margin-bottom: 20px; font-size: 0.85rem; }
+
+        .card {
+            background: #fff; border-radius: 10px; padding: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px;
+        }
+
+        .session-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        .session-info { flex: 1; min-width: 200px; }
+        .session-info .s-name { font-weight: 600; font-size: 0.95rem; color: #1a1a1a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .s-name .s-label { cursor: pointer; }
+        .s-name .s-label:hover { color: #2563eb; }
+        .s-name .s-rename-icon { font-size: 0.75rem; color: #bbb; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+        .s-name:hover .s-rename-icon { opacity: 1; }
+        .s-name .s-rename-icon:hover { color: #2563eb; }
+        .s-name .s-rename-input { font-size: 0.9rem; padding: 2px 6px; border: 1px solid #2563eb; border-radius: 4px; outline: none; width: 200px; }
+        .s-name .s-rename-btn { font-size: 0.7rem; color: #16a34a; cursor: pointer; background: none; border: none; }
+        .s-name .s-rename-cancel { font-size: 0.7rem; color: #9ca3af; cursor: pointer; background: none; border: none; }
+        .session-info .s-meta { font-size: 0.8rem; color: #888; }
+        .session-info .s-meta span { margin-right: 12px; }
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 500;
+        }
+        .badge-done { background: #f0fdf4; color: #166534; }
+        .badge-fail { background: #fef2f2; color: #991b1b; }
+        .badge-cancel { background: #f3f4f6; color: #6b7280; }
+
+        .btn {
+            padding: 6px 16px; border: none; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+            text-decoration: none; display: inline-block; font-weight: 500; transition: background 0.15s;
+        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-danger { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+        .btn-danger:hover { background: #fef2f2; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-success:hover { background: #15803d; }
+
+        .detail-wrap { display: none; margin-top: 16px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+        .detail-wrap.show { display: block; }
+
+        .qa-item {
+            border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px;
+            margin-bottom: 12px; background: #fafbfc;
+        }
+        .qa-item .q-num {
+            display: inline-block; background: #2563eb; color: #fff;
+            font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px;
+        }
+        .qa-item .q-text { font-size: 0.9rem; color: #1a1a1a; margin-bottom: 4px; line-height: 1.7; }
+        .qa-item .o-text { font-size: 0.9rem; color: #4b5563; line-height: 1.7; margin: 2px 0 8px 0; }
+        .qa-item .a-label { font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 4px; margin-top: 8px; }
+        .qa-item .a-text {
+            font-size: 0.88rem; color: #374151; background: #f0fdf4; padding: 10px 14px;
+            border-radius: 6px; line-height: 1.7; border-left: 3px solid #16a34a;
+        }
+        .qa-item .q-text img, .qa-item .a-text img, .qa-item .o-text img {
+            max-height: 120px; max-width: 100%; vertical-align: middle; margin: 2px 4px;
+        }
+        .md-table {
+            border-collapse: collapse; margin: 8px 0; font-size: 0.85rem; width: 100%;
+        }
+        .md-table th, .md-table td {
+            border: 1px solid #d0d5dd; padding: 6px 10px; text-align: left;
+        }
+        .md-table th { background: #f3f4f6; font-weight: 600; }
+
+        .qa-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .qa-actions { display: flex; gap: 6px; }
+        .btn-sm { padding: 3px 10px; font-size: 0.75rem; border-radius: 4px; border: 1px solid #d0d5dd; background: #fff; cursor: pointer; transition: all 0.15s; }
+        .btn-sm:hover { background: #f3f4f6; }
+        .btn-edit { color: #2563eb; border-color: #bfdbfe; }
+        .btn-edit:hover { background: #eff6ff; }
+        .btn-del { color: #dc2626; border-color: #fecaca; }
+        .btn-del:hover { background: #fef2f2; }
+        .btn-save { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+        .btn-save:hover { background: #dcfce7; }
+        .btn-cancel { color: #6b7280; }
+        .btn-formula { color: #7c3aed; border-color: #ddd6fe; }
+        .btn-formula:hover { background: #f5f3ff; }
+        .edit-bar { display: none; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e5e7eb; }
+        .insert-bar { display: none; margin-top: 12px; padding: 12px; background: #f0f4ff; border-radius: 8px; border: 1px dashed #93c5fd; }
+        .insert-bar input, .insert-bar textarea { width: 100%; padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 4px; font-size: 0.85rem; font-family: inherit; margin-bottom: 6px; }
+        .insert-bar textarea { min-height: 60px; resize: vertical; }
+        .insert-bar .ib-row { display: flex; gap: 8px; align-items: center; }
+        .insert-bar .ib-row label { font-size: 0.8rem; color: #6b7280; white-space: nowrap; }
+        .btn-insert { color: #7c3aed; border-color: #ddd6fe; }
+        .btn-insert:hover { background: #f5f3ff; }
+        .formula-dialog { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .formula-dialog .fd-box { background: #fff; border-radius: 10px; padding: 24px; width: 500px; max-width: 90vw; box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+        .formula-dialog .fd-box h3 { margin-bottom: 12px; font-size: 1rem; }
+        .formula-dialog .fd-box textarea { width: 100%; height: 80px; font-family: monospace; padding: 8px 12px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 0.9rem; }
+        .formula-dialog .fd-box .fd-preview { min-height: 36px; margin: 10px 0; padding: 8px 12px; background: #f9fafb; border-radius: 6px; font-size: 1.1rem; }
+        .formula-dialog .fd-box .fd-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+        #uploadCard .form-group { margin-bottom: 14px; }
+        #uploadCard .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.88rem; color: #444; }
+        #uploadCard .form-group input[type="file"] { display: block; width: 100%; padding: 10px 12px; border: 2px dashed #d0d5dd; border-radius: 8px; cursor: pointer; background: #f9fafb; font-size: 0.85rem; }
+        #uploadCard .form-group input[type="file"]:hover { border-color: #9aa5b4; }
+        #uploadCard .form-group .hint { font-size: 0.75rem; color: #aaa; margin-top: 3px; }
+        #uploadCard #status { margin: 12px 0; padding: 10px 14px; border-radius: 8px; display: none; font-size: 0.88rem; }
+        #uploadCard #status.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        #uploadCard #status.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        #uploadCard #status.success { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        #uploadCard .btn { padding: 10px 28px; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; transition: background 0.15s; font-weight: 500; }
+        #uploadCard .btn-primary { background: #2563eb; color: #fff; }
+        #uploadCard .btn-primary:hover { background: #1d4ed8; }
+        #uploadCard .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+        .progress-wrap { margin: 12px 0; }
+        .progress-bar { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #2563eb; border-radius: 4px; transition: width 0.3s; width: 0%; }
+        .progress-text { font-size: 0.82rem; color: #666; margin-top: 6px; }
+        .qa-list { margin-top: 12px; }
+        .qa-list .qa-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: #fafbfc; animation: fadeIn 0.25s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .qa-list .qa-item .q-num { display: inline-block; background: #2563eb; color: #fff; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+        .qa-list .qa-item .q-text { font-size: 0.9rem; color: #1a1a1a; margin-bottom: 10px; line-height: 1.7; }
+        .qa-list .qa-item .a-label { font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 4px; }
+        .qa-list .qa-item .o-text { font-size: 0.9rem; color: #4b5563; line-height: 1.7; margin: 2px 0 8px 0; }
+        .qa-list .qa-item .a-text { font-size: 0.88rem; color: #374151; background: #f0fdf4; padding: 10px 14px; border-radius: 6px; line-height: 1.7; border-left: 3px solid #16a34a; }
+        .qa-list .qa-item .q-text img, .qa-list .qa-item .a-text img { max-height: 120px; max-width: 100%; vertical-align: middle; margin: 2px 4px; }
+        .fd-error { color: #dc2626; font-size: 0.8rem; }
+        .format-tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; }
+        .fmt-tab { padding: 6px 16px; border: none; background: none; cursor: pointer; font-size: 0.85rem; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+        .fmt-tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 500; }
+        .fmt-tab:hover { color: #1d4ed8; }
+        [data-field].editing {
+            outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px;
+            padding: 4px 8px; background: #fff; min-height: 1.5em;
+        }
+        [data-field].editing:focus { outline-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+        .empty { text-align: center; color: #aaa; padding: 40px; font-size: 0.9rem; }
+
+        footer { text-align: center; color: #bbb; font-size: 0.75rem; margin-top: 32px; padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="/">上传转换</a>
+        <a href="/exams" class="active">题库浏览</a>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h1 style="margin-bottom:0;">已保存的考试题库</h1>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn" style="background:#2563eb;color:#fff;white-space:nowrap;" onclick="toggleUploadCard()">+ 新建题库</button>
+            <a class="btn" style="background:#6366f1;color:#fff;text-decoration:none;white-space:nowrap;" href="/export-db" download>导出数据库 (.db)</a>
+        </div>
+    </div>
+    <p class="subtitle" id="countLabel">加载中...</p>
+    <!-- Inline Upload Form -->
+    <div class="card" id="uploadCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <h2 style="margin:0;">新建题库</h2>
+            <button onclick="hideUploadCard()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#9ca3af;line-height:1;">&times;</button>
+        </div>
+        <div class="format-tabs" style="display:flex;gap:0;margin-bottom:16px;border-bottom:2px solid #e5e7eb;">
+            <button class="fmt-tab active" data-fmt="separate" onclick="switchFormat('separate')">分别上传</button>
+            <button class="fmt-tab" data-fmt="combined" onclick="switchFormat('combined')">合并文档</button>
+            <button class="fmt-tab" data-fmt="interleaved" onclick="switchFormat('interleaved')">题后附答案</button>
+        </div>
+        <!-- separate inputs -->
+        <div id="fmt-separate" class="fmt-panel">
+            <div style="display:flex;gap:16px;">
+                <div class="form-group" style="flex:1;">
+                    <label>题目文档（.doc 或 .docx）</label>
+                    <input type="file" id="questionFile" accept=".doc,.docx">
+                    <p class="hint">包含考试题目的文档</p>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>答案文档（.doc 或 .docx）</label>
+                    <input type="file" id="answerFile" accept=".doc,.docx">
+                    <p class="hint">包含参考答案的文档</p>
+                </div>
+            </div>
+        </div>
+        <!-- combined / interleaved input -->
+        <div id="fmt-combined" class="fmt-panel" style="display:none;">
+            <div class="form-group">
+                <label>题目文档（.doc 或 .docx）</label>
+                <input type="file" id="combinedFile" accept=".doc,.docx">
+                <p class="hint">包含题目与答案的文档</p>
+            </div>
+        </div>
+        <div id="fmt-interleaved" class="fmt-panel" style="display:none;">
+            <div class="form-group">
+                <label>题目文档（.doc 或 .docx）</label>
+                <input type="file" id="interleavedFile" accept=".doc,.docx">
+                <p class="hint">每题后紧跟答案（【答案】或答：）的文档</p>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-primary" id="submitBtn" onclick="doUpload()">开始转换</button>
+            <button class="btn" id="cancelBtn" onclick="cancelUpload()" style="display:none;background:#dc2626;color:#fff;">取消</button>
+            <span id="timer" style="display:none;font-size:0.85rem;color:#6b7280;font-family:monospace;"></span>
+        </div>
+        <div id="status"></div>
+        <div class="progress-wrap" id="progressWrap" style="display:none;">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-text" id="progressText"></div>
+        </div>
+        <div class="qa-list" id="qaList"></div>
+    </div>
+    <div id="sessionList"></div>
+    <footer>材料科学基础考试题目转换系统</footer>
+</div>
+
+<script>
+let sessions = [];
+
+function escapeHtml(text) {
+    const d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+}
+
+function renderTable(text) {
+    // Convert markdown table rows to HTML table
+    const lines = text.split('\n');
+    let html = '<table class="md-table">';
+    let headerDone = false;
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) continue;
+        const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+        if (cells.every(c => /^[-:]+$/.test(c))) {
+            // separator row, skip
+            continue;
+        }
+        const tag = headerDone ? 'td' : 'th';
+        html += '<tr>' + cells.map(c => `<${tag}>${escapeHtml(c)}</${tag}>`).join('') + '</tr>';
+        if (!headerDone && lines.indexOf(line) < lines.length - 1) {
+            // Check if next line is separator
+            const next = lines[lines.indexOf(line) + 1];
+            if (next && next.trim().startsWith('|') && next.trim().match(/^\|[\s\-:]+\|/)) {
+                headerDone = true;
+                continue;
+            }
+        }
+        headerDone = true;
+    }
+    html += '</table>';
+    return html;
+}
+
+function renderMarkdown(text, sessionId) {
+    // First handle images
+    let result = text.replace(/!\[([^\]]*)\]\(\.?\/?media\/([^)]+)\)/g, (_, label, fname) => {
+        const ext = fname.split('.').pop().toLowerCase();
+        const isFormula = label.includes('公式') || ext === 'gif' || ext === 'wmf' || ext === 'emf';
+        const style = isFormula
+            ? 'height:1.1em;width:auto;vertical-align:middle;'
+            : 'max-width:100%;max-height:120px;vertical-align:top;';
+        const url = `/media/${sessionId}/${fname}`;
+        return `<img src="${url}" alt="${label}" style="${style}" loading="lazy" onerror="this.alt='[图: ${fname}]';this.style.display='inline';this.style.height='auto';">`;
+    });
+    // Then handle tables - find table blocks (consecutive lines starting/ending with |)
+    result = result.replace(/(?:^|\n)((?:\|.+\|\n?)+)/gm, (match) => {
+        return '\n' + renderTable(match) + '\n';
+    });
+    return result;
+}
+
+// Keep old name for compatibility
+function renderImageMarkdown(text, sessionId) {
+    return renderMarkdown(text, sessionId);
+}
+
+function statusBadge(status) {
+    const map = { completed: 'badge-done', failed: 'badge-fail', cancelled: 'badge-cancel' };
+    const label = { completed: '完成', failed: '失败', cancelled: '已取消', processing: '处理中' };
+    return `<span class="badge ${map[status] || 'badge-cancel'}">${label[status] || status}</span>`;
+}
+
+function formatDate(iso) {
+    if (!iso) return '';
+    return iso.replace('T', ' ').slice(0, 19);
+}
+
+async function loadSessions() {
+    try {
+        const resp = await fetch('/api/sessions');
+        const data = await resp.json();
+        sessions = data.sessions || [];
+        renderList();
+    } catch (e) {
+        document.getElementById('sessionList').innerHTML = '<div class="empty">加载失败</div>';
+    }
+}
+
+function renderList() {
+    const el = document.getElementById('sessionList');
+    document.getElementById('countLabel').textContent = `共 ${sessions.length} 条记录`;
+    if (!sessions.length) {
+        el.innerHTML = '<div class="empty">暂无记录，<a href="/">去上传</a></div>';
+        return;
+    }
+    el.innerHTML = sessions.map((s, i) => `
+        <div class="card" id="card-${i}">
+            <div class="session-header">
+                <div class="session-info">
+                    <div class="s-name">${statusBadge(s.status)} <span class="s-label" title="点击重命名" onclick="startRename(${i}, '${s.id}')">${s.name || s.question_filename || '未知题目'}</span> <span class="s-rename-icon" title="重命名" onclick="startRename(${i}, '${s.id}')">&#9998;</span></div>
+                    <div class="s-meta">
+                        <span>${formatDate(s.created_at)}</span>
+                        <span>${s.total_questions} 题</span>
+                        <span>${s.upload_type === 'combined' ? '合并文档' : '分别上传'}</span>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button class="btn btn-primary" onclick="toggleDetail(${i}, '${s.id}')">查看详情</button>
+<button class="btn btn-danger" onclick="deleteSession(${i}, '${s.id}')">删除</button>
+                </div>
+            </div>
+            <div class="detail-wrap" id="detail-${i}"></div>
+        </div>
+    `).join('');
+}
+
+let loadedDetails = {};
+let editStates = {};  // key: "sessionId-idx" -> { editing: true, orig: {...} }
+
+function makeQaItemHtml(p, i, sessionId) {
+    const opts = p.options ? `<div class="o-text" data-field="options">${renderMarkdown(p.options.replace(/\n/g, '<br>'), sessionId)}</div>` : '';
+    const qid = p.question_id || `第 ${i + 1} 题`;
+    return `<div class="qa-item" id="qa-${sessionId}-${i}">
+        <div class="qa-toolbar">
+            <span class="q-num">${qid}</span>
+            <div class="qa-actions">
+                <button class="btn btn-sm btn-insert" onclick="showInsertForm('${sessionId}', ${i}, 'above')">↑插入</button>
+                <button class="btn btn-sm btn-edit" onclick="startEdit('${sessionId}', ${i})">编辑</button>
+                <button class="btn btn-sm btn-del" onclick="deleteQuestion('${sessionId}', ${i})">删除</button>
+                <button class="btn btn-sm btn-insert" onclick="showInsertForm('${sessionId}', ${i}, 'below')">↓插入</button>
+            </div>
+        </div>
+        <div class="q-text" data-field="question">${renderMarkdown(p.question, sessionId)}</div>
+        ${opts}
+        <div class="a-label">答案</div>
+        <div class="a-text" data-field="answer">${renderMarkdown(p.answer, sessionId)}</div>
+        <div class="edit-bar" style="display:none;">
+            <button class="btn btn-sm btn-formula" onclick="insertFormula('${sessionId}', ${i})">插入公式</button>
+            <button class="btn btn-sm btn-save" onclick="saveEdit('${sessionId}', ${i})">保存</button>
+            <button class="btn btn-sm btn-cancel" onclick="cancelEdit('${sessionId}', ${i})">取消</button>
+        </div>
+        <div class="insert-bar" id="insert-bar-${sessionId}-${i}">
+            <div><label>题目内容:</label><textarea id="insert-q-${sessionId}-${i}" placeholder="输入题目内容..."></textarea></div>
+            <div><label>选项 (可选):</label><textarea id="insert-o-${sessionId}-${i}" placeholder="输入选项..."></textarea></div>
+            <div><label>答案:</label><textarea id="insert-a-${sessionId}-${i}" placeholder="输入答案..."></textarea></div>
+            <div class="ib-row">
+                <label>题号:</label>
+                <input id="insert-qid-${sessionId}-${i}" placeholder="如: 1-1" style="flex:1;">
+                <button class="btn btn-sm btn-save" onclick="doInsert('${sessionId}', ${i})">确认插入</button>
+                <button class="btn btn-sm btn-cancel" onclick="hideInsertForm('${sessionId}', ${i})">取消</button>
+            </div>
+        </div>
+    </div>`;
+}
+
+async function toggleDetail(idx, sessionId) {
+    const wrap = document.getElementById('detail-' + idx);
+    if (wrap.classList.contains('show')) {
+        wrap.classList.remove('show');
+        return;
+    }
+    if (loadedDetails[sessionId]) {
+        wrap.innerHTML = loadedDetails[sessionId];
+        wrap.classList.add('show');
+        return;
+    }
+    wrap.innerHTML = '<div class="empty">加载中...</div>';
+    wrap.classList.add('show');
+    try {
+        const resp = await fetch(`/api/sessions/${sessionId}`);
+        const data = await resp.json();
+        const pairs = data.qa_pairs || [];
+        let html = '';
+        pairs.forEach((p, i) => {
+            html += makeQaItemHtml(p, i, sessionId);
+        });
+        loadedDetails[sessionId] = html;
+        wrap.innerHTML = html;
+    } catch (e) {
+        wrap.innerHTML = '<div class="empty">加载失败</div>';
+    }
+}
+
+function startEdit(sessionId, idx) {
+    const item = document.getElementById(`qa-${sessionId}-${idx}`);
+    const key = `${sessionId}-${idx}`;
+    // Store originals
+    const fields = item.querySelectorAll('[data-field]');
+    const orig = {};
+    fields.forEach(el => {
+        orig[el.dataset.field] = el.innerHTML;
+        el.contentEditable = 'true';
+        el.classList.add('editing');
+    });
+    editStates[key] = { orig };
+    item.querySelector('.edit-bar').style.display = 'flex';
+    item.querySelector('.qa-actions').style.display = 'none';
+}
+
+function cancelEdit(sessionId, idx) {
+    const item = document.getElementById(`qa-${sessionId}-${idx}`);
+    const key = `${sessionId}-${idx}`;
+    const state = editStates[key];
+    if (!state) return;
+    const fields = item.querySelectorAll('[data-field]');
+    fields.forEach(el => {
+        el.innerHTML = state.orig[el.dataset.field];
+        el.contentEditable = 'false';
+        el.classList.remove('editing');
+    });
+    delete editStates[key];
+    item.querySelector('.edit-bar').style.display = 'none';
+    item.querySelector('.qa-actions').style.display = 'flex';
+}
+
+async function saveEdit(sessionId, idx) {
+    const item = document.getElementById(`qa-${sessionId}-${idx}`);
+    const key = `${sessionId}-${idx}`;
+    const state = editStates[key];
+    if (!state) return;
+    const body = {};
+    const fields = item.querySelectorAll('[data-field]');
+    fields.forEach(el => {
+        body[el.dataset.field] = el.innerHTML;
+        el.contentEditable = 'false';
+        el.classList.remove('editing');
+    });
+    // Also save question_id from the q-num span
+    const qnum = item.querySelector('.q-num');
+    if (qnum && qnum.textContent.trim()) {
+        body.question_id = qnum.textContent.trim();
+    }
+    delete editStates[key];
+    item.querySelector('.edit-bar').style.display = 'none';
+    item.querySelector('.qa-actions').style.display = 'flex';
+    try {
+        await fetch(`/api/sessions/${sessionId}/pairs/${idx}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        });
+        // Flash green to indicate success
+        item.style.transition = 'box-shadow 0.3s';
+        item.style.boxShadow = '0 0 0 2px #16a34a';
+        setTimeout(() => { item.style.boxShadow = ''; }, 1500);
+    } catch (e) {
+        alert('保存失败: ' + e.message);
+    }
+    // Clear cache so next toggleDetail reloads fresh
+    delete loadedDetails[sessionId];
+}
+
+async function deleteQuestion(sessionId, idx) {
+    if (!confirm('确定删除这道题吗？')) return;
+    try {
+        await fetch(`/api/sessions/${sessionId}/pairs/${idx}`, { method: 'DELETE' });
+        delete loadedDetails[sessionId];
+        // Re-render
+        const cardIdx = sessions.findIndex(s => s.id === sessionId);
+        if (cardIdx >= 0) {
+            sessions[cardIdx].total_questions--;
+            const wrap = document.getElementById('detail-' + cardIdx);
+            if (wrap) {
+                // Remove the item from DOM
+                const item = document.getElementById(`qa-${sessionId}-${idx}`);
+                if (item) item.remove();
+                // Re-number remaining items
+                const remaining = wrap.querySelectorAll('.qa-item');
+                remaining.forEach((el, newIdx) => {
+                    el.id = `qa-${sessionId}-${newIdx}`;
+                    const btns = el.querySelectorAll('button');
+                    btns.forEach(b => {
+                        const onclick = b.getAttribute('onclick') || '';
+                        b.setAttribute('onclick', onclick.replace(/,\s*\d+\)/, `, ${newIdx})`));
+                    });
+                });
+                // Update count in header without closing detail
+                const card = document.getElementById('card-' + cardIdx);
+                if (card) {
+                    const meta = card.querySelector('.s-meta');
+                    if (meta) {
+                        const spans = meta.querySelectorAll('span');
+                        if (spans.length >= 2) {
+                            spans[1].textContent = sessions[cardIdx].total_questions + ' 题';
+                        }
+                    }
+                }
+            }
+        }
+    } catch (e) {
+        alert('删除失败: ' + e.message);
+    }
+}
+
+function startRename(idx, sessionId) {
+    const card = document.getElementById(`card-${idx}`);
+    const label = card.querySelector('.s-label');
+    const icon = card.querySelector('.s-rename-icon');
+    const currentName = sessions[idx].name || sessions[idx].question_filename || '';
+    label.innerHTML = `<input class="s-rename-input" id="renameInput-${idx}" value="${currentName.replace(/"/g, '&quot;')}" onkeydown="if(event.key==='Enter')confirmRename(${idx},'${sessionId}');if(event.key==='Escape')cancelRename(${idx},'${sessionId}')">`;
+    icon.style.display = 'none';
+    const input = document.getElementById(`renameInput-${idx}`);
+    input.focus();
+    input.select();
+}
+
+async function confirmRename(idx, sessionId) {
+    const input = document.getElementById(`renameInput-${idx}`);
+    const name = input ? input.value.trim() : '';
+    try {
+        await fetch(`/api/sessions/${sessionId}/rename`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name }),
+        });
+        sessions[idx].name = name;
+    } catch (e) {
+        alert('重命名失败');
+    }
+    renderList();
+}
+
+function cancelRename(idx, sessionId) {
+    renderList();
+}
+
+async function deleteSession(idx, sessionId) {
+    if (!confirm('确定删除这条记录及其所有题目数据吗？此操作不可恢复。')) return;
+    try {
+        await fetch(`/api/sessions/${sessionId}`, { method: 'DELETE' });
+        sessions = sessions.filter((s, i) => i !== idx);
+        delete loadedDetails[sessionId];
+        renderList();
+    } catch (e) {
+        alert('删除失败');
+    }
+}
+
+// ── Insert question at any position ────────────────────────────────────
+
+function showInsertForm(sessionId, idx, position) {
+    const bar = document.getElementById(`insert-bar-${sessionId}-${idx}`);
+    if (bar) {
+        bar.style.display = 'block';
+        bar.dataset.position = position;
+        document.getElementById(`insert-q-${sessionId}-${idx}`).focus();
+    }
+}
+
+function hideInsertForm(sessionId, idx) {
+    const bar = document.getElementById(`insert-bar-${sessionId}-${idx}`);
+    if (bar) {
+        bar.style.display = 'none';
+        ['q', 'o', 'a', 'qid'].forEach(f => {
+            const el = document.getElementById(`insert-${f}-${sessionId}-${idx}`);
+            if (el) el.value = '';
+        });
+    }
+}
+
+async function doInsert(sessionId, idx) {
+    const bar = document.getElementById(`insert-bar-${sessionId}-${idx}`);
+    const position = bar ? bar.dataset.position || 'below' : 'below';
+    const question = document.getElementById(`insert-q-${sessionId}-${idx}`).value.trim();
+    const answer = document.getElementById(`insert-a-${sessionId}-${idx}`).value.trim();
+    const options = document.getElementById(`insert-o-${sessionId}-${idx}`).value.trim();
+    const question_id = document.getElementById(`insert-qid-${sessionId}-${idx}`).value.trim();
+
+    if (!question) { alert('请输入题目内容'); return; }
+
+    const display_order = position === 'above' ? idx : idx + 1;
+
+    try {
+        const resp = await fetch(`/api/sessions/${sessionId}/pairs/insert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ display_order, question, answer, options, question_id }),
+        });
+        if (!resp.ok) throw new Error(await resp.text());
+        delete loadedDetails[sessionId];
+        const cardIdx = sessions.findIndex(s => s.id === sessionId);
+        if (cardIdx >= 0) {
+            sessions[cardIdx].total_questions = (sessions[cardIdx].total_questions || 0) + 1;
+            renderList();
+            const wrap = document.getElementById('detail-' + cardIdx);
+            if (wrap) {
+                wrap.classList.remove('show');
+                toggleDetail(cardIdx, sessionId);
+            }
+        }
+    } catch (e) {
+        alert('插入失败: ' + e.message);
+    }
+}
+
+// ── LaTeX formula support ─────────────────────────────────────────────
+
+function renderFormulas(container) {
+    // Render $...$ (inline) and $$...$$ (display) formulas with KaTeX
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+    const textNodes = [];
+    while (walker.nextNode()) {
+        const el = walker.currentNode;
+        if (el.parentElement && el.parentElement.classList.contains('katex-block')) continue;
+        if (el.parentElement && el.parentElement.classList.contains('katex')) continue;
+        if (el.parentElement && el.parentElement.isContentEditable) continue;
+        textNodes.push(el);
+    }
+    for (const node of textNodes) {
+        let text = node.textContent;
+        if (!text.includes('$')) continue;
+        // Handle display $$...$$
+        let replaced = text.replace(/\$\$([^$]+)\$\$/g, (_, formula) => {
+            try {
+                return katex.renderToString(formula.trim(), { displayMode: true, throwOnError: false });
+            } catch (e) { return _; }
+        });
+        // Handle inline $...$
+        replaced = replaced.replace(/\$([^$]+)\$/g, (_, formula) => {
+            try {
+                return katex.renderToString(formula.trim(), { displayMode: false, throwOnError: false });
+            } catch (e) { return _; }
+        });
+        if (replaced !== text) {
+            const span = document.createElement('span');
+            span.innerHTML = replaced;
+            node.parentNode.replaceChild(span, node);
+        }
+    }
+}
+
+function insertFormula(sessionId, idx) {
+    // Remove any existing dialog
+    const existing = document.querySelector('.formula-dialog');
+    if (existing) existing.remove();
+
+    // Capture the active editable field before opening dialog
+    const item = document.getElementById(`qa-${sessionId}-${idx}`);
+    const fields = item.querySelectorAll('[data-field].editing');
+    let targetField = null;
+    fields.forEach(el => {
+        if (el.contains(document.activeElement)) targetField = el;
+    });
+    // Fallback: first editing field, or question field
+    if (!targetField) targetField = fields[0];
+
+    const overlay = document.createElement('div');
+    overlay.className = 'formula-dialog';
+    overlay.innerHTML = `<div class="fd-box">
+        <h3>插入 LaTeX 公式</h3>
+        <textarea id="fdInput" placeholder="输入 LaTeX，如: x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}"></textarea>
+        <div class="fd-preview" id="fdPreview"></div>
+        <div class="fd-error" id="fdError"></div>
+        <div class="fd-actions">
+            <label style="display:flex;align-items:center;gap:4px;font-size:0.82rem;cursor:pointer;">
+                <input type="checkbox" id="fdDisplay"> 行间公式 (居中)
+            </label>
+            <button class="btn btn-sm btn-cancel" onclick="this.closest('.formula-dialog').remove()">取消</button>
+            <button class="btn btn-sm btn-save" id="fdInsertBtn">插入</button>
+        </div>
+    </div>`;
+    document.body.appendChild(overlay);
+
+    const input = document.getElementById('fdInput');
+    const preview = document.getElementById('fdPreview');
+    const error = document.getElementById('fdError');
+    const displayChk = document.getElementById('fdDisplay');
+
+    input.addEventListener('input', () => {
+        const formula = input.value.trim();
+        if (!formula) { preview.innerHTML = ''; error.textContent = ''; return; }
+        try {
+            preview.innerHTML = katex.renderToString(formula, { displayMode: displayChk.checked, throwOnError: true });
+            error.textContent = '';
+        } catch (e) {
+            preview.innerHTML = '';
+            error.textContent = '公式错误: ' + e.message;
+        }
+    });
+
+    document.getElementById('fdInsertBtn').addEventListener('click', () => {
+        const formula = input.value.trim();
+        if (!formula) return;
+        const display = displayChk.checked;
+        const wrapper = display ? `$$${formula}$$` : `$${formula}$`;
+        overlay.remove();
+        if (!targetField) return;
+        // Focus the field and insert at end (or at saved cursor position)
+        targetField.focus();
+        const sel = window.getSelection();
+        if (sel.rangeCount) {
+            const range = sel.getRangeAt(0);
+            range.deleteContents();
+            const textNode = document.createTextNode(wrapper);
+            range.insertNode(textNode);
+            range.setStartAfter(textNode);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+        // Render the formula
+        renderFormulas(item);
+    });
+
+    // Focus input
+    setTimeout(() => input.focus(), 100);
+
+    // Close on overlay click
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+    });
+}
+
+// After rendering details, apply KaTeX
+const origToggleDetail = toggleDetail;
+toggleDetail = async function(idx, sessionId) {
+    await origToggleDetail(idx, sessionId);
+    const wrap = document.getElementById('detail-' + idx);
+    if (wrap && wrap.classList.contains('show')) {
+        renderFormulas(wrap);
+    }
+};
+
+// Also render formulas when loading cached details
+const _origMakeQaItemHtml = makeQaItemHtml;
+// Override startEdit to render formulas when exiting edit mode
+const origCancelEdit = cancelEdit;
+cancelEdit = function(sessionId, idx) {
+    origCancelEdit(sessionId, idx);
+    const item = document.getElementById(`qa-${sessionId}-${idx}`);
+    if (item) renderFormulas(item);
+};
+const origSaveEdit = saveEdit;
+saveEdit = async function(sessionId, idx) {
+    await origSaveEdit(sessionId, idx);
+    const item = document.getElementById(`qa-${sessionId}-${idx}`);
+    if (item) renderFormulas(item);
+};
+
+// ── Upload form ──────────────────────────────────────────────────────
+
+let currentFileId = '';
+let currentTaskId = '';
+let displayedCount = 0;
+let uploadPollInterval = null;
+let currentFormat = 'separate';
+
+function switchFormat(fmt) {
+    currentFormat = fmt;
+    document.querySelectorAll('.fmt-tab').forEach(t => t.classList.toggle('active', t.dataset.fmt === fmt));
+    document.querySelectorAll('.fmt-panel').forEach(p => p.style.display = 'none');
+    const panel = document.getElementById('fmt-' + fmt);
+    if (panel) panel.style.display = '';
+}
+
+function toggleUploadCard() {
+    const card = document.getElementById('uploadCard');
+    card.style.display = '';
+    // Reset format
+    switchFormat('separate');
+    // Reset form
+    document.getElementById('questionFile').value = '';
+    document.getElementById('answerFile').value = '';
+    const cf = document.getElementById('combinedFile'); if (cf) cf.value = '';
+    const inf = document.getElementById('interleavedFile'); if (inf) inf.value = '';
+    document.getElementById('status').className = '';
+    document.getElementById('status').textContent = '';
+    document.getElementById('status').style.display = 'none';
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('qaList').innerHTML = '';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').style.display = '';
+    document.getElementById('cancelBtn').style.display = 'none';
+    document.getElementById('timer').style.display = 'none';
+    displayedCount = 0;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function hideUploadCard() {
+    const card = document.getElementById('uploadCard');
+    if (uploadPollInterval) { clearInterval(uploadPollInterval); uploadPollInterval = null; }
+    card.style.display = 'none';
+}
+
+function generateTaskId() {
+    return 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+async function doUpload() {
+    const status = document.getElementById('status');
+    const btn = document.getElementById('submitBtn');
+    let formData, endpoint;
+
+    if (currentFormat === 'separate') {
+        const qFile = document.getElementById('questionFile').files[0];
+        const aFile = document.getElementById('answerFile').files[0];
+        if (!qFile || !aFile) {
+            status.className = 'info'; status.style.display = 'block'; status.textContent = '请同时选择题目文档和答案文档'; return;
+        }
+        formData = new FormData();
+        formData.append('question_file', qFile);
+        formData.append('answer_file', aFile);
+        endpoint = '/upload';
+    } else if (currentFormat === 'combined') {
+        const cFile = document.getElementById('combinedFile').files[0];
+        if (!cFile) {
+            status.className = 'info'; status.style.display = 'block'; status.textContent = '请选择文档'; return;
+        }
+        formData = new FormData();
+        formData.append('combined_file', cFile);
+        endpoint = '/upload-combined';
+    } else {
+        const iFile = document.getElementById('interleavedFile').files[0];
+        if (!iFile) {
+            status.className = 'info'; status.style.display = 'block'; status.textContent = '请选择文档'; return;
+        }
+        formData = new FormData();
+        formData.append('combined_file', iFile);
+        endpoint = '/upload-interleaved';
+    }
+
+    document.getElementById('qaList').innerHTML = '';
+    displayedCount = 0;
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressText').textContent = '上传中...';
+
+    currentTaskId = generateTaskId();
+    formData.append('task_id', currentTaskId);
+
+    const cancelBtn = document.getElementById('cancelBtn');
+    cancelBtn.style.display = 'inline-block';
+    cancelBtn.disabled = false;
+
+    btn.disabled = true;
+    status.className = 'info'; status.style.display = 'block'; status.textContent = '正在转换中，请稍候...';
+    const startTime = Date.now();
+    const timerEl = document.getElementById('timer');
+    timerEl.style.display = 'inline';
+    const timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        timerEl.textContent = `${Math.floor(elapsed/60)}分${elapsed%60}秒`;
+    }, 1000);
+
+    try {
+        const resp = await fetch(endpoint, { method: 'POST', body: formData });
+        const data = await resp.json();
+        if (data.error) {
+            status.className = 'error'; status.style.display = 'block';
+            status.textContent = '提交失败: ' + data.error;
+            btn.disabled = false; btn.style.display = '';
+            cancelBtn.style.display = 'none';
+            clearInterval(timerInterval);
+            timerEl.style.display = 'none';
+            document.getElementById('progressWrap').style.display = 'none';
+            return;
+        }
+        currentFileId = data.task_id;
+
+        uploadPollInterval = setInterval(async () => {
+            try {
+                const progResp = await fetch(`/progress/${currentFileId}`);
+                const prog = await progResp.json();
+
+                if (prog.log && prog.log.length > 0) {
+                    if (prog.total > 0) {
+                        const pct = Math.round((prog.current / prog.total) * 100);
+                        document.getElementById('progressFill').style.width = pct + '%';
+                        document.getElementById('progressText').textContent =
+                            `批次 ${prog.current}/${prog.total}（已识别 ${prog.qa_pairs ? prog.qa_pairs.length : 0} 题）`;
+                    } else {
+                        document.getElementById('progressFill').style.width = '8%';
+                        document.getElementById('progressText').textContent = prog.log[prog.log.length - 1];
+                    }
+                } else if (prog.total > 0) {
+                    const pct = Math.round((prog.current / prog.total) * 100);
+                    document.getElementById('progressFill').style.width = pct + '%';
+                    document.getElementById('progressText').textContent = `批次 ${prog.current}/${prog.total}`;
+                }
+
+                if (prog.qa_pairs && prog.qa_pairs.length > displayedCount) {
+                    const qaList = document.getElementById('qaList');
+                    for (let i = displayedCount; i < prog.qa_pairs.length; i++) {
+                        const pair = prog.qa_pairs[i];
+                        const div = document.createElement('div');
+                        div.className = 'qa-item';
+                        const opts = pair.options ? `<div class="o-text">${renderMarkdown(pair.options, currentFileId)}</div>` : '';
+                        div.innerHTML =
+                            `<div class="q-num">第 ${i + 1} 题</div>
+                             <div class="q-text">${renderMarkdown(pair.question, currentFileId)}</div>
+                             ${opts}
+                             <div class="a-label">答案</div>
+                             <div class="a-text">${renderMarkdown(pair.answer, currentFileId)}</div>`;
+                        qaList.appendChild(div);
+                    }
+                    displayedCount = prog.qa_pairs.length;
+                    qaList.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                if (prog.status === 'done' || prog.status === 'cancelled') {
+                    clearInterval(uploadPollInterval);
+                    uploadPollInterval = null;
+                    clearInterval(timerInterval);
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    timerEl.textContent = `总耗时 ${Math.floor(elapsed/60)}分${elapsed%60}秒`;
+                    cancelBtn.style.display = 'none';
+                    btn.disabled = false;
+                    btn.style.display = '';
+
+                    if (prog.status === 'cancelled') {
+                        status.className = 'info'; status.style.display = 'block'; status.textContent = '已取消';
+                        document.getElementById('progressWrap').style.display = 'none';
+                        return;
+                    }
+
+                    const result = prog.result;
+                    if (!result || !result.success) {
+                        status.className = 'error'; status.style.display = 'block';
+                        status.textContent = '转换失败: ' + ((result && result.error) || '未知错误');
+                        document.getElementById('progressWrap').style.display = 'none';
+                        return;
+                    }
+
+                    status.className = 'success'; status.style.display = 'block';
+                    status.textContent = '转换完成！共处理 ' + result.total_questions + ' 道题';
+                    // Refresh the session list
+                    await loadSessions();
+                }
+            } catch (e) { /* ignore poll errors */ }
+        }, 1000);
+
+    } catch (err) {
+        status.className = 'error'; status.style.display = 'block';
+        status.textContent = '请求失败: ' + err.message;
+        btn.disabled = false; btn.style.display = '';
+        cancelBtn.style.display = 'none';
+        clearInterval(timerInterval);
+        timerEl.style.display = 'none';
+        document.getElementById('progressWrap').style.display = 'none';
+    }
+}
+
+async function cancelUpload() {
+    const btn = document.getElementById('cancelBtn');
+    btn.disabled = true;
+    btn.textContent = '取消中...';
+    try {
+        await fetch(`/cancel/${currentTaskId}`, { method: 'POST' });
+    } catch (e) {
+        console.error('Cancel failed:', e);
+    }
+}
+
+loadSessions();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>材料科学基础 — 考试题目转换系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5; color: #333; line-height: 1.6;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+        .nav { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 2px solid #e5e7eb; }
+        .nav a { padding: 8px 20px; text-decoration: none; color: #6b7280; font-weight: 500; font-size: 0.9rem; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+        .nav a.active { color: #2563eb; border-bottom-color: #2563eb; }
+        .nav a:hover { color: #1d4ed8; }
+        h1 { font-size: 1.4rem; margin-bottom: 4px; color: #1a1a1a; }
+        .subtitle { color: #888; margin-bottom: 24px; font-size: 0.85rem; }
+
+        .card {
+            background: #fff; border-radius: 10px; padding: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 20px;
+        }
+        .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: #333; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.88rem; color: #444;
+        }
+        .form-group input[type="file"] {
+            display: block; width: 100%; padding: 10px 12px;
+            border: 2px dashed #d0d5dd; border-radius: 8px; cursor: pointer;
+            background: #f9fafb; font-size: 0.85rem; transition: border-color 0.15s;
+        }
+        .form-group input[type="file"]:hover { border-color: #9aa5b4; }
+        .form-group .hint { font-size: 0.75rem; color: #aaa; margin-top: 3px; }
+
+        .btn {
+            padding: 10px 28px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer;
+            transition: background 0.15s; font-weight: 500;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .btn-success { background: #16a34a; }
+        .btn-success:hover { background: #15803d; }
+
+        #status { margin: 16px 0; padding: 10px 14px; border-radius: 8px; display: none; font-size: 0.88rem; }
+        #status.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        #status.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        #status.success { display: block; background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+        .progress-wrap { margin: 12px 0; display: none; }
+        .progress-wrap.show { display: block; }
+        .progress-bar {
+            width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #2563eb; border-radius: 4px;
+            transition: width 0.3s; width: 0%;
+        }
+        .progress-text {
+            font-size: 0.82rem; color: #666; margin-top: 6px;
+        }
+
+        /* QA live preview area */
+        .qa-list { margin-top: 16px; }
+        .qa-item {
+            border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px;
+            margin-bottom: 12px; background: #fafbfc; animation: fadeIn 0.25s;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .qa-item .q-num {
+            display: inline-block; background: #2563eb; color: #fff;
+            font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px;
+        }
+        .qa-item .q-text {
+            font-size: 0.9rem; color: #1a1a1a; margin-bottom: 10px; line-height: 1.7;
+        }
+        .qa-item .a-label {
+            font-size: 0.78rem; color: #16a34a; font-weight: 600; margin-bottom: 4px;
+        }
+        .qa-item .o-text {
+            font-size: 0.9rem; color: #4b5563; line-height: 1.7; margin: 2px 0 8px 0;
+        }
+        .qa-item .a-text {
+            font-size: 0.88rem; color: #374151; background: #f0fdf4; padding: 10px 14px;
+            border-radius: 6px; line-height: 1.7; border-left: 3px solid #16a34a;
+        }
+        .qa-item .q-text img, .qa-item .a-text img {
+            max-height: 120px; max-width: 100%; vertical-align: middle; margin: 2px 4px;
+        }
+
+        .result-card { display: none; }
+        .result-card.show { display: block; }
+        .result-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+        }
+        .result-header h2 { margin-bottom: 0; }
+        .result-actions { display: flex; gap: 8px; align-items: center; }
+        .stat { background: #f3f4f6; padding: 2px 10px; border-radius: 4px; }
+
+        footer { text-align: center; color: #bbb; font-size: 0.75rem; margin-top: 32px; padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="/" class="active">上传转换</a>
+        <a href="/exams">题库浏览</a>
+    </div>
+    <h1>材料科学基础 — 考试题目转换系统</h1>
+    <p class="subtitle">上传题目 + 答案文档，逐题 LLM 匹配，生成 Excel（含嵌入图片）</p>
+
+    <!-- Upload Card -->
+    <div class="card">
+        <h2>上传文件</h2>
+        <div class="form-group">
+            <label>题目文档（.doc 或 .docx）</label>
+            <input type="file" id="questionFile" accept=".doc,.docx">
+            <p class="hint">包含考试题目的文档</p>
+        </div>
+        <div class="form-group">
+            <label>答案文档（.doc 或 .docx）</label>
+            <input type="file" id="answerFile" accept=".doc,.docx">
+            <p class="hint">包含参考答案的文档</p>
+        </div>
+        <button class="btn" id="submitBtn" onclick="doUpload()">开始转换</button>
+        <button class="btn" id="cancelBtn" onclick="cancelUpload()" style="display:none;background:#dc2626;margin-left:8px;">取消</button>
+        <span id="timer" style="display:none;margin-left:12px;font-size:0.85rem;color:#6b7280;font-family:monospace;"></span>
+        <div id="status"></div>
+
+        <div class="progress-wrap" id="progressWrap">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-text" id="progressText"></div>
+        </div>
+
+        <div class="qa-list" id="qaList"></div>
+    </div>
+
+    <!-- Result Card -->
+    <div class="card result-card" id="resultCard">
+        <div class="result-header">
+            <h2>转换完成</h2>
+            <div class="result-actions">
+                <span id="questionCount" class="stat" style="display:none"></span>
+                <a class="btn btn-success" id="downloadExcelBtn" href="#" style="text-decoration:none;">
+                    下载 Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer>材料科学基础考试题目转换系统</footer>
+</div>
+
+<script>
+let currentFileId = '';
+let currentTaskId = '';
+let displayedCount = 0;
+
+function generateTaskId() {
+    return 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+function renderImageMarkdown(text) {
+    // Convert ![label](./media/filename) or ![label](media/filename) to <img> tags
+    return text.replace(/!\[([^\]]*)\]\(\.?\/?media\/([^)]+)\)/g, (_, label, fname) => {
+        const ext = fname.split('.').pop().toLowerCase();
+        const isFormula = label.includes('公式') || ext === 'gif' || ext === 'wmf' || ext === 'emf';
+        const style = isFormula
+            ? 'height:1.1em;width:auto;vertical-align:middle;'
+            : 'max-width:100%;max-height:120px;vertical-align:top;';
+        const url = `/media/${currentFileId}/${fname}`;
+        return `<img src="${url}" alt="${label}" style="${style}" loading="lazy" onerror="this.alt='[图: ${fname}]';this.style.display='inline';this.style.height='auto';">`;
+    });
+}
+
+async function doUpload() {
+    const status = document.getElementById('status');
+    const btn = document.getElementById('submitBtn');
+    const qFile = document.getElementById('questionFile').files[0];
+    const aFile = document.getElementById('answerFile').files[0];
+
+    if (!qFile || !aFile) {
+        status.className = 'info'; status.textContent = '请同时选择题目文档和答案文档'; return;
+    }
+
+    // Reset
+    document.getElementById('resultCard').classList.remove('show');
+    document.getElementById('questionCount').style.display = 'none';
+    document.getElementById('qaList').innerHTML = '';
+    displayedCount = 0;
+    document.getElementById('progressWrap').classList.add('show');
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressText').textContent = '上传中...';
+
+    currentTaskId = generateTaskId();
+    const formData = new FormData();
+    formData.append('question_file', qFile);
+    formData.append('answer_file', aFile);
+    formData.append('task_id', currentTaskId);
+
+    const cancelBtn = document.getElementById('cancelBtn');
+    cancelBtn.style.display = 'inline-block';
+    cancelBtn.disabled = false;
+
+    btn.disabled = true;
+    status.className = 'info'; status.textContent = '正在转换中，请稍候...';
+    const startTime = Date.now();
+    const timerEl = document.getElementById('timer');
+    timerEl.style.display = 'inline';
+    const timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        timerEl.textContent = `${Math.floor(elapsed/60)}分${elapsed%60}秒`;
+    }, 1000);
+
+    try {
+        const resp = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await resp.json();
+        if (data.error) {
+            status.className = 'error';
+            status.textContent = '提交失败: ' + data.error;
+            btn.disabled = false;
+            cancelBtn.style.display = 'none';
+            clearInterval(timerInterval);
+            timerEl.style.display = 'none';
+            document.getElementById('progressWrap').classList.remove('show');
+            return;
+        }
+        currentFileId = data.task_id;
+
+        const pollInterval = setInterval(async () => {
+            try {
+                const progResp = await fetch(`/progress/${currentFileId}`);
+                const prog = await progResp.json();
+
+                // Update progress text from latest log if available
+                if (prog.log && prog.log.length > 0) {
+                    const last = prog.log[prog.log.length - 1];
+                    if (prog.total > 0) {
+                        const pct = Math.round((prog.current / prog.total) * 100);
+                        document.getElementById('progressFill').style.width = pct + '%';
+                        document.getElementById('progressText').textContent =
+                            `批次 ${prog.current}/${prog.total}（已识别 ${prog.qa_pairs ? prog.qa_pairs.length : 0} 题）`;
+                    } else {
+                        document.getElementById('progressFill').style.width = '8%';
+                        document.getElementById('progressText').textContent = last;
+                    }
+                } else if (prog.total > 0) {
+                    const pct = Math.round((prog.current / prog.total) * 100);
+                    document.getElementById('progressFill').style.width = pct + '%';
+                    document.getElementById('progressText').textContent =
+                        `批次 ${prog.current}/${prog.total}`;
+                }
+
+                // Render new Q&A pairs that haven't been displayed yet
+                if (prog.qa_pairs && prog.qa_pairs.length > displayedCount) {
+                    const qaList = document.getElementById('qaList');
+                    for (let i = displayedCount; i < prog.qa_pairs.length; i++) {
+                        const pair = prog.qa_pairs[i];
+                        const div = document.createElement('div');
+                        div.className = 'qa-item';
+                        const opts = pair.options ? `<div class="o-text">${renderImageMarkdown(pair.options)}</div>` : '';
+                        div.innerHTML =
+                            `<div class="q-num">第 ${i + 1} 题</div>
+                             <div class="q-text">${renderImageMarkdown(pair.question)}</div>
+                             ${opts}
+                             <div class="a-label">答案</div>
+                             <div class="a-text">${renderImageMarkdown(pair.answer)}</div>`;
+                        qaList.appendChild(div);
+                    }
+                    displayedCount = prog.qa_pairs.length;
+                    // Auto-scroll to latest
+                    qaList.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                if (prog.status === 'done' || prog.status === 'cancelled') {
+                    clearInterval(pollInterval);
+                    clearInterval(timerInterval);
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    timerEl.textContent = `总耗时 ${Math.floor(elapsed/60)}分${elapsed%60}秒`;
+                    cancelBtn.style.display = 'none';
+                    btn.disabled = false;
+
+                    if (prog.status === 'cancelled') {
+                        status.className = 'info'; status.textContent = '已取消';
+                        document.getElementById('progressWrap').classList.remove('show');
+                        return;
+                    }
+
+                    const result = prog.result;
+                    if (!result || !result.success) {
+                        status.className = 'error';
+                        status.textContent = '转换失败: ' + ((result && result.error) || '未知错误');
+                        document.getElementById('progressWrap').classList.remove('show');
+                        return;
+                    }
+
+                    status.className = 'success';
+                    status.textContent = '转换完成！共处理 ' + result.total_questions + ' 道题';
+                    currentFileId = result.file_id;
+                    document.getElementById('downloadExcelBtn').href = `/download-excel/${result.file_id}`;
+                    document.getElementById('questionCount').textContent = `共 ${result.total_questions} 题`;
+                    document.getElementById('questionCount').style.display = 'inline';
+                    document.getElementById('resultCard').classList.add('show');
+                    // Add database link
+                    const dbLink = document.createElement('a');
+                    dbLink.href = '/exams';
+                    dbLink.className = 'btn';
+                    dbLink.style.cssText = 'text-decoration:none;margin-left:8px;';
+                    dbLink.textContent = '浏览题库';
+                    document.querySelector('.result-actions').appendChild(dbLink);
+                }
+            } catch (e) { /* ignore poll errors */ }
+        }, 1000);
+
+    } catch (err) {
+        status.className = 'error';
+        status.textContent = '请求失败: ' + err.message;
+        btn.disabled = false;
+        cancelBtn.style.display = 'none';
+        clearInterval(timerInterval);
+        timerEl.style.display = 'none';
+        document.getElementById('progressWrap').classList.remove('show');
+    }
+}
+
+async function cancelUpload() {
+    const btn = document.getElementById('cancelBtn');
+    btn.disabled = true;
+    btn.textContent = '取消中...';
+    try {
+        await fetch(`/cancel/${currentTaskId}`, { method: 'POST' });
+    } catch (e) {
+        console.error('Cancel failed:', e);
+    }
+}
+</script>
+</body>
+</html>

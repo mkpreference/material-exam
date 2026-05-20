@@ -1,0 +1,64 @@
+"""Test: process Chapter 1 of 题目2 (Atomic Arrangement & Crystal Structure)."""
+import os, sys, time, io
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+soffice_dir = r"C:\Program Files\LibreOffice\program"
+if os.path.isdir(soffice_dir) and soffice_dir not in os.environ["PATH"]:
+    os.environ["PATH"] = soffice_dir + os.pathsep + os.environ["PATH"]
+
+from converter import convert_to_markdown
+from llm_processor import process_chapter, _split_into_chapters, _split_by_questions
+import db
+
+SESSION_ID = "test-题目2"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_DIR = os.path.join(BASE_DIR, "outputs", SESSION_ID)
+MEDIA_DIR = os.path.join(OUTPUT_DIR, "media")
+os.makedirs(MEDIA_DIR, exist_ok=True)
+
+t0 = time.time()
+
+print("1. 转换文档...")
+q_md = convert_to_markdown(os.path.join(BASE_DIR, "examples", "题目2.doc"), media_dir=MEDIA_DIR)
+a_md = convert_to_markdown(os.path.join(BASE_DIR, "examples", "题目2-答案.doc"), media_dir=MEDIA_DIR)
+
+q_chapters = _split_into_chapters(q_md)
+a_chapters = _split_into_chapters(a_md)
+
+print(f"   Q文档: {len(q_chapters)} 章, A文档: {len(a_chapters)} 章")
+
+# Chapter 1: Q idx 0, A idx 0
+ch1_q = q_chapters[0]
+ch1_a = a_chapters[0]
+
+all_questions = _split_by_questions(ch1_q)
+print(f"   第1章: {len(all_questions)} 题, {len(ch1_q)} 字符")
+for i, q in enumerate(all_questions[:5]):
+    print(f"   Q{i+1}: {q[:100]}...")
+
+db.init_db()
+db.create_session(SESSION_ID, "题目2.doc", "题目2-答案.doc", "separate")
+
+print("\n2. LLM 处理...")
+qa_pairs = process_chapter(ch1_q, ch1_a)
+
+print(f"3. 解析到 {len(qa_pairs)} 道题:")
+for i, pair in enumerate(qa_pairs):
+    q_preview = pair["question"][:120].replace("\n", " ")
+    a_preview = pair["answer"].replace("\n", "\\n")
+    has_no_answer = "（未找到答案）" in pair["answer"] or "(未找到答案)" in pair["answer"]
+    status = " ⚠未找到答案" if has_no_answer else ""
+    print(f"\n--- 题{i+1}{status} ---")
+    print(f"Q: {q_preview}...")
+    print(f"A ({len(pair['answer'])} 字符): {a_preview[:200]}")
+
+print("\n4. 入库...")
+db.insert_qa_pairs(SESSION_ID, qa_pairs)
+total = len(db.get_qa_pairs(SESSION_ID))
+db.update_session_status(SESSION_ID, "completed", total)
+print(f"   数据库: {total} 题")
+
+elapsed = time.time() - t0
+found = sum(1 for p in qa_pairs if "（未找到答案）" not in p["answer"] and "(未找到答案)" not in p["answer"])
+print(f"\n=== 完成! {len(qa_pairs)} 题 (有答案: {found}), 耗时 {elapsed:.1f}s ===")
+print("http://localhost:8000/exams 查看")

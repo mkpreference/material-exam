@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(kill 267864 *)",
+      "Bash(nohup /root/miniconda3/bin/python /root/miniconda3/bin/uvicorn main:app --host 0.0.0.0 --port 8000)",
+      "Bash(echo \"Started with PID $!\")",
+      "Bash(fuser -k 8000/tcp)",
+      "Bash(python main.py)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(convert --version)",
+      "Bash(python3 *)",
+      "Bash(python /root/files_lpz/material_test/convert_system/main.py)",
+      "Bash(kill 307617)",
+      "Bash(nohup python3 main.py)",
+      "Bash(echo \"新 PID: $!\")",
+      "Bash(grep -v \"\\\\.gif$\")",
+      "Bash(awk '{print $2}')",
+      "Bash(xargs kill)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(curl -s -X PUT http://localhost:8000/api/sessions/q2_2352dc2e/pairs/0 -H 'Content-Type: application/json' -d '{\"answer\":\"[110]，\\(111\\)，ABCABC…，0.74，12，4，...\"}')",
+      "Bash(curl -s -X DELETE http://localhost:8000/api/sessions/q2_2352dc2e/pairs/99)",
+      "Bash(curl -s -X PUT http://localhost:8000/api/sessions/q2_2352dc2e/pairs/0 -H 'Content-Type: application/json' -d '{\"answer\":\"[110]，\\(111\\)，ABCABC…，0.74  ，12  , 4  ，![公式]\\(./media/20260516_060113_answer_题目2 - 答案_html_98ab2c790cb88c18_trim.png\\)；[111]，\\(110\\)  ,  0.68  ,  8  ,  2   ，![公式]\\(./media/20260516_060113_answer_题目2 - 答案_html_d91e9ea29aab1524_trim.png\\)；![公式]\\(./media/20260516_060113_answer_题目2 - 答案_html_62eb14aa16a5893e_trim.png\\)，\\(0001\\)   ，ABAB   ，0.74   ，12  ，6  ，![公式]\\(./media/20260516_060113_answer_题目2 - 答案_html_33994815bd7e5445_trim.png\\)。\"}')",
+      "Bash(kill 338792)",
+      "Bash(python *)",
+      "Bash(pkill -f \"python.*main.py\")",
+      "Bash(where soffice *)",
+      "Read(//c/Program Files/LibreOffice/program/**)",
+      "Read(//c/Program Files \\(x86\\)/LibreOffice/program/**)",
+      "Bash(curl -s -o nul -w \"%{http_code}\" http://localhost:8000)",
+      "PowerShell(taskkill *)",
+      "Bash(curl -s http://localhost:8000/api/sessions)",
+      "Bash(curl *)",
+      "PowerShell($body = @{name=\"测试重命名\"} | ConvertTo-Json; $resp = Invoke-RestMethod -Uri \"http://localhost:8000/api/sessions/task_1779072041631_sitgrp/rename\" -Method Put -Body $body -ContentType \"application/json\"; Write-Output \\($resp | ConvertTo-Json\\))",
+      "mcp__ide__executeCode",
+      "Bash(pip install *)",
+      "Bash(echo \"Server PID: $!\")",
+      "Bash(git init *)",
+      "Bash(git config *)",
+      "Bash(echo '__pycache__/ *)",
+      "Bash(git add *)"
+    ]
+  }
+}
